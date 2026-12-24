@@ -8,6 +8,8 @@ A private [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugi
 | :- | :- |
 | [`git-workflow`](plugins/git-workflow/README.md) | Skills for everyday Git and pull request work |
 
+Browse and search everything in the [catalog site](https://carrymeohio.github.io/my-ai-marketplace/). It rebuilds after every merge to `main`, so new plugins appear there automatically. Its source is in [`site/`](site/README.md).
+
 ## Install
 
 You need to be a collaborator on this repository, and Git must be able to reach GitHub without prompting. Either load a GitHub SSH key in `ssh-agent`, or run:
