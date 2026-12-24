@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 import '../styles.css';
+import { resolveRepoLink } from '../links';
 import { CODES, badges, cart, check, copyState, html, itemUrl, loadIndex, marketplaceAdd, mountHeader, pluginInstall, raw, render, showError, type Index, type Item } from '../lib';
 
 const fileName = (path: string) => path.split('/').pop() ?? path;
@@ -28,13 +29,59 @@ function tree(idx: Index, it: Item) {
   return rows;
 }
 
+/** A file the page can show: rendered Markdown with a raw-source toggle, or raw text only. */
+interface Doc {
+  path: string;
+  markdown: string | null; // what gets rendered; null for non-Markdown files
+  source: string; // what the Source tab shows
+}
+
+/** Files to show for an item, main file first: a plugin's README; a skill's SKILL.md then its README. */
+function docsFor(it: Item): Doc[] {
+  const docs: Doc[] = [];
+  if (it.source) docs.push({ path: it.path, markdown: /\.md$/.test(it.path) ? it.body : null, source: it.source });
+  if (it.readmeDoc) docs.push({ path: it.readmeDoc.path, markdown: it.readmeDoc.text, source: it.readmeDoc.text });
+  return docs;
+}
+
+/** Render a repo Markdown file safely, pointing its relative links at catalog pages or GitHub. */
+function renderMarkdown(idx: Index, doc: Doc): string {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = DOMPurify.sanitize(marked.parse(doc.markdown ?? '', { async: false }) as string);
+  // Repo paths that have their own catalog page: item files, plugin folders and their READMEs.
+  const pages = new Map<string, Item>();
+  for (const i of idx.items) {
+    if (!pages.has(i.path)) pages.set(i.path, i);
+    if (i.readmeDoc && !pages.has(i.readmeDoc.path)) pages.set(i.readmeDoc.path, i);
+  }
+  for (const a of tpl.content.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    const href = a.getAttribute('href')!;
+    const target = resolveRepoLink(href, doc.path);
+    const page = target && pages.get(target.path);
+    if (page) {
+      a.href = itemUrl(page.id);
+      continue;
+    }
+    if (target) a.href = `${idx.repo.url}/blob/main/${target.path}${target.hash}`;
+    if (target || /^https?:/i.test(href)) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+  }
+  for (const img of tpl.content.querySelectorAll<HTMLImageElement>('img[src]')) {
+    const target = resolveRepoLink(img.getAttribute('src')!, doc.path);
+    if (target) img.src = `https://raw.githubusercontent.com/${idx.repo.slug}/main/${target.path}`;
+  }
+  return tpl.innerHTML;
+}
+
 function related(idx: Index, it: Item): { item: Item; why: string }[] {
   const out: { item: Item; why: string }[] = [];
   const add = (item: Item | undefined, why: string) => {
     if (item && item.id !== it.id && !out.some((o) => o.item.id === item.id)) out.push({ item, why });
   };
   if (it.type !== 'plugin') add(idx.items.find((i) => i.type === 'plugin' && i.plugin === it.plugin), 'The plugin this is in');
-  idx.items.filter((i) => i.plugin === it.plugin).forEach((i) => add(i, it.type === 'plugin' ? 'In this plugin' : 'Same plugin'));
+  if (it.type !== 'plugin') idx.items.filter((i) => i.plugin === it.plugin).forEach((i) => add(i, 'Same plugin'));
   idx.items.filter((i) => i.category === it.category && i.plugin !== it.plugin).forEach((i) => add(i, 'Same category'));
   return out.slice(0, 3);
 }
@@ -58,13 +105,16 @@ async function main() {
 
   document.title = `${it.name} · carrymeohio`;
   const [code, typeLabel] = CODES[it.type];
-  const hasDoc = !!it.source && /\.md$/.test(it.path);
-  const rendered = hasDoc ? DOMPurify.sanitize(marked.parse(it.body, { async: false }) as string) : '';
+  const docs = docsFor(it);
+  const renderedCache = new Map<number, string>();
+  const rendered = (i: number) => renderedCache.get(i) ?? renderedCache.set(i, renderMarkdown(idx, docs[i])).get(i)!;
+  const contents = it.type === 'plugin' ? idx.items.filter((i) => i.plugin === it.plugin && i.type !== 'plugin') : [];
   const steps: [string, string][] = [
     ['Add the marketplace once', marketplaceAdd(idx)],
     ['Install the plugin', pluginInstall(idx, it.plugin)],
   ];
-  let view: 'read' | 'raw' = hasDoc ? 'read' : 'raw';
+  let docIndex = 0;
+  let view: 'read' | 'raw' = 'read';
   const copied = copyState(() => draw());
   // Return to the exact catalog view (query and filters) the user came from.
   const ref = document.referrer ? new URL(document.referrer) : null;
@@ -90,20 +140,28 @@ async function main() {
         </section>
 
         <div class="detail-cols">
-          ${it!.source
-            ? html`<article class="doc">
-                <div class="doc-head">
-                  <strong>${fileName(it!.path)}</strong>
-                  ${hasDoc
-                    ? html`<div role="group" aria-label="View" class="tabs">
-                        <button type="button" data-view="read" aria-pressed="${view === 'read'}">Rendered</button>
-                        <button type="button" data-view="raw" aria-pressed="${view === 'raw'}">Source</button>
-                      </div>`
-                    : ''}
-                </div>
-                ${view === 'read' ? html`<div class="prose">${raw(rendered)}</div>` : html`<pre tabindex="0" class="raw">${it!.source}</pre>`}
-              </article>`
-            : html`<article class="doc"><div class="prose"><h2>${it!.name}</h2><p>${it!.description}</p><p>Contains: ${idx.items.filter((i) => i.plugin === it!.plugin && i.type !== 'plugin').map((i) => i.name).join(', ') || 'nothing yet'}.</p></div></article>`}
+          ${docs.length
+            ? (() => {
+                const doc = docs[docIndex];
+                const showRaw = view === 'raw' || doc.markdown === null;
+                return html`<article class="doc">
+                  <div class="doc-head">
+                    ${docs.length > 1
+                      ? html`<div role="group" aria-label="File" class="tabs">
+                          ${docs.map((d, i) => html`<button type="button" data-doc="${i}" aria-pressed="${i === docIndex}"><code>${fileName(d.path)}</code></button>`)}
+                        </div>`
+                      : html`<strong>${fileName(doc.path)}</strong>`}
+                    ${doc.markdown !== null
+                      ? html`<div role="group" aria-label="View" class="tabs">
+                          <button type="button" data-view="read" aria-pressed="${!showRaw}">Rendered</button>
+                          <button type="button" data-view="raw" aria-pressed="${showRaw}">Source</button>
+                        </div>`
+                      : ''}
+                  </div>
+                  ${showRaw ? html`<pre tabindex="0" class="raw">${doc.source}</pre>` : html`<div class="prose">${raw(rendered(docIndex))}</div>`}
+                </article>`;
+              })()
+            : html`<article class="doc"><div class="prose"><h2>${it!.name}</h2><p>${it!.description}</p><p class="muted">This plugin has no README yet. Add a README.md to its folder and it shows up here.</p></div></article>`}
 
           <aside aria-label="Install and files" class="side">
             <section class="panel-dark">
@@ -113,6 +171,13 @@ async function main() {
               <button type="button" class="outline-light" data-cart aria-pressed="${inCart}">${inCart ? `In cart. Remove ${it!.plugin}` : `Add ${it!.plugin} to cart`}</button>
               <p class="foot">Plugins run with your permissions. Read the source before you install.</p>
             </section>
+
+            ${contents.length
+              ? html`<section class="panel">
+                  <h2>In this plugin</h2>
+                  <ul class="contents">${contents.map((c) => html`<li><span class="code" aria-hidden="true">${CODES[c.type][0]}</span><a href="${itemUrl(c.id)}">${c.name}</a><span class="muted">${CODES[c.type][1]}</span></li>`)}</ul>
+                </section>`
+              : ''}
 
             <section class="panel">
               <h2>Files</h2>
@@ -142,6 +207,10 @@ async function main() {
     if (!el) return;
     if (el.dataset.view) {
       view = el.dataset.view as typeof view;
+      draw();
+    } else if (el.dataset.doc) {
+      docIndex = Number(el.dataset.doc);
+      view = 'read';
       draw();
     } else if (el.dataset.copy) {
       copied.copy(el.dataset.copy, steps[Number(el.dataset.copy)][1]);

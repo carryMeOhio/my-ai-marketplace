@@ -2,7 +2,7 @@
 // Pure functions live here so they can be tested; build-index.mjs does the I/O.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, posix, relative, sep } from 'node:path';
+import { dirname, join, posix, relative, sep } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 export const TYPES = ['plugin', 'skill', 'agent', 'command', 'hook', 'mcp'];
@@ -19,6 +19,18 @@ export function splitFrontmatter(text) {
 const toPosix = (p) => p.split(sep).join(posix.sep);
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const listDir = (dir) => (existsSync(dir) ? readdirSync(dir).sort() : []);
+
+/** README.md in a folder as { path, text } for the detail page, frontmatter dropped. Null when there is none. */
+function readmeIn(dir, repoRoot) {
+  const file = join(dir, 'README.md');
+  if (!existsSync(file)) return null;
+  const source = readFileSync(file, 'utf8');
+  let text = source;
+  try {
+    text = splitFrontmatter(source).body;
+  } catch {} // a README is prose; show it as written rather than fail the build
+  return { path: toPosix(relative(repoRoot, file)), text: text.trim() };
+}
 
 /** Every file under a plugin, relative to the plugin root, skipping VCS and OS noise. */
 export function walkFiles(root, dir = root) {
@@ -92,7 +104,7 @@ export function readPlugin(repoRoot, entry, errors) {
     }
   }
   const relRoot = toPosix(relative(repoRoot, root));
-  const items = [{ type: 'plugin', name: plugin, plugin, description: String(entry.description ?? manifest.description ?? '').trim(), body: '', source: '', path: relRoot }];
+  const items = [{ type: 'plugin', name: plugin, plugin, description: String(entry.description ?? manifest.description ?? '').trim(), body: '', source: '', path: relRoot, readmeDoc: readmeIn(root, repoRoot) }];
   if (!items[0].description) errors.push(`${relRoot}: plugin has no description in marketplace.json or plugin.json`);
 
   items.push(...markdownItems('skill', join(root, 'skills'), plugin, repoRoot, errors, (full, name) => {
@@ -137,8 +149,11 @@ export function readPlugin(repoRoot, entry, errors) {
     }
   }
 
+  // Skills are folders and may carry their own README next to SKILL.md.
+  for (const it of items) if (it.type === 'skill') it.readmeDoc = readmeIn(dirname(join(repoRoot, it.path)), repoRoot);
+
   return {
-    items: items.map((it) => ({ ...it, category: entry.category ?? 'Uncategorized' })),
+    items: items.map((it) => ({ readmeDoc: null, ...it, category: entry.category ?? 'Uncategorized' })),
     meta: { category: entry.category ?? 'Uncategorized', readme: existsSync(join(root, 'README.md')), files: walkFiles(root), path: relRoot },
   };
 }

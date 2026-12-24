@@ -16,6 +16,8 @@ export interface Item {
   sha: string | null;
   author: string | null;
   readme: boolean;
+  /** README.md shown on the detail page: the plugin's own, or one inside a skill folder. */
+  readmeDoc?: { path: string; text: string } | null;
   flag: 'New' | 'Updated' | null;
 }
 

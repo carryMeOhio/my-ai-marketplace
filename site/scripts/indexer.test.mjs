@@ -33,7 +33,8 @@ const history = (path) =>
 test('indexes every artifact type from a local plugin', () => {
   const root = fixture({
     '.claude-plugin/marketplace.json': marketplace,
-    'plugins/tools/README.md': '# tools',
+    'plugins/tools/README.md': '---\ntitle: x\n---\n# tools\n',
+    'plugins/tools/skills/pr-description/README.md': '# PR skill notes',
     'plugins/tools/skills/pr-description/SKILL.md': '---\nname: pr-description\ndescription: Writes PR descriptions\n---\n\n# Body',
     'plugins/tools/commands/cleanup.md': '---\ndescription: Deletes merged branches\n---\nDo it.',
     'plugins/tools/agents/reviewer.md': '---\nname: reviewer\ndescription: Reviews code\n---\n',
@@ -54,6 +55,9 @@ test('indexes every artifact type from a local plugin', () => {
   assert.equal(skill.flag, 'Updated');
   assert.equal(skill.body, '# Body');
   assert.equal(skill.readme, true);
+  assert.deepEqual(skill.readmeDoc, { path: 'plugins/tools/skills/pr-description/README.md', text: '# PR skill notes' });
+  assert.deepEqual(index.items.find((i) => i.type === 'plugin').readmeDoc, { path: 'plugins/tools/README.md', text: '# tools' });
+  assert.equal(index.items.find((i) => i.type === 'agent').readmeDoc, null);
   assert.equal(index.items.find((i) => i.type === 'plugin').flag, null);
   assert.equal(index.repo.pagesUrl, 'https://owner.github.io/repo/');
   assert.equal(index.changes[0].summary, 'fix: tweak skill');
