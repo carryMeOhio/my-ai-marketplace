@@ -27,6 +27,6 @@ npm run preview   # serve dist/
 
 [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) builds and deploys the site after the **Validate** workflow passes on `main`, so it updates with every merge. Pull requests that touch `site/`, `plugins/` or `.claude-plugin/` run the tests and build without deploying.
 
-One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. The site is public, even though the repository is private (except on GitHub Enterprise Cloud). This was agreed in the site proposal.
+One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**. The site and the repository are both public.
 
 To deploy by hand, run the **Site** workflow from the Actions tab on `main`.

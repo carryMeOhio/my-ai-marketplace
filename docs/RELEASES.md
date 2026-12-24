@@ -35,6 +35,8 @@ Newest first. Add an entry under **Unreleased** in the same pull request as the 
 
 ### Unreleased
 
+- Repository is now public; README install steps no longer need collaborator access.
+- Catalog site in `site/`, deployed to https://carrymeohio.github.io/my-ai-marketplace/ after every merge.
 - Docs: contributing rules, plugin guidelines, release and security docs; `scripts/rollback.sh`.
 
 ### 9c4d836 (untagged)
