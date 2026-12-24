@@ -1,0 +1,24 @@
+{
+  "name": "carrymeohio-site",
+  "private": true,
+  "type": "module",
+  "description": "Static catalog of the carrymeohio marketplace, deployed to GitHub Pages",
+  "scripts": {
+    "index": "node scripts/build-index.mjs",
+    "dev": "npm run index && vite",
+    "build": "npm run index && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4",
+    "minisearch": "^7.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "yaml": "^2.9.1"
+  }
+}
