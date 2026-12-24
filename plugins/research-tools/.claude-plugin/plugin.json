@@ -1,0 +1,8 @@
+{
+  "name": "research-tools",
+  "version": "1.0.0",
+  "description": "Read-only researcher agent for evidence-backed answers about a codebase or the outside world",
+  "author": { "name": "carryMeOhio" },
+  "license": "MIT",
+  "keywords": ["research", "agent", "read-only", "codebase"]
+}

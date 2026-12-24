@@ -1,0 +1,12 @@
+{
+  "specRoots": ["docs/specs"],
+  "plansDir": "docs/plans",
+  "retrosDir": "docs/retros",
+  "verify": {
+    "typecheck": "npm run typecheck",
+    "testRelated": "npx vitest related --run",
+    "testFull": "npm test",
+    "testIntegration": ""
+  },
+  "protectedPaths": ["migrations/meta/*"]
+}

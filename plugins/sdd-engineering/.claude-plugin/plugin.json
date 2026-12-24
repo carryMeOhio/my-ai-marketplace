@@ -1,0 +1,13 @@
+{
+  "name": "sdd-engineering",
+  "version": "1.0.0",
+  "description": "Spec-Driven Development pipeline: spec-creator, implementation-planner, implementer and plan-verifier agents, with run-plan and workflow-retro skills",
+  "author": { "name": "carryMeOhio" },
+  "license": "MIT",
+  "keywords": ["sdd", "spec-driven-development", "agents", "planning", "verification", "workflow"],
+  "dependencies": [
+    { "name": "engineering-paved-path", "version": "^1.0.0" },
+    { "name": "research-tools", "version": "^1.0.0" },
+    { "name": "architecture-review", "version": "^1.0.0" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "engineering-paved-path",
+  "version": "1.0.0",
+  "description": "Stack skills for TypeScript engineering: React, Fastify, onion architecture, unit testing, security, TypeScript, Zod and Mermaid",
+  "author": { "name": "carryMeOhio" },
+  "license": "MIT",
+  "keywords": ["react", "fastify", "architecture", "testing", "security", "typescript", "zod", "mermaid"]
+}

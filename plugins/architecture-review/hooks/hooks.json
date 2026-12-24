@@ -1,0 +1,13 @@
+{
+  "description": "Read-only guard for architecture-reviewer. It acts only when agent_type is architecture-reviewer, so the main session and other agents are not affected.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/readonly-guard.sh\" inspect architecture-review:architecture-reviewer" }
+        ]
+      }
+    ]
+  }
+}

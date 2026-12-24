@@ -9,7 +9,41 @@
     {
       "name": "git-workflow",
       "source": "./plugins/git-workflow",
+      "version": "1.0.0",
       "description": "Skills for everyday Git and pull request work",
+      "author": { "name": "carryMeOhio" },
+      "category": "development"
+    },
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path",
+      "version": "1.0.0",
+      "description": "Stack skills for TypeScript engineering: React, Fastify, onion architecture, unit testing, security, TypeScript, Zod and Mermaid",
+      "author": { "name": "carryMeOhio" },
+      "category": "development"
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools",
+      "version": "1.0.0",
+      "description": "Read-only researcher agent for evidence-backed answers about a codebase or the outside world",
+      "author": { "name": "carryMeOhio" },
+      "category": "development"
+    },
+    {
+      "name": "architecture-review",
+      "source": "./plugins/architecture-review",
+      "version": "1.0.0",
+      "description": "Read-only architecture-reviewer agent that checks a change against layering, boundary and contract rules, with evidence for every finding",
+      "author": { "name": "carryMeOhio" },
+      "category": "development"
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering",
+      "version": "1.0.0",
+      "description": "Spec-Driven Development pipeline: spec-creator, implementation-planner, implementer and plan-verifier agents, with run-plan and workflow-retro skills",
+      "author": { "name": "carryMeOhio" },
       "category": "development"
     }
   ]
