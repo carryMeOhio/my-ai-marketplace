@@ -39,23 +39,10 @@ claude plugin update git-workflow@carrymeohio
 
 Then run `/reload-plugins` or start a new session. If you still see an old copy, uninstall the plugin and install it again.
 
-## Add a plugin
+## Contributing
 
-1. Create `plugins/<name>/.claude-plugin/plugin.json` with a `name` and `description`.
-2. Put each skill in `plugins/<name>/skills/<skill>/SKILL.md`. The filename must be in capitals.
-3. Add an entry to `.claude-plugin/marketplace.json` with the same `name` and `"source": "./plugins/<name>"`.
-4. Add a `README.md` for the plugin, and a row to the table above.
-5. Validate, then try it in a session:
+All changes go through a pull request; nothing is pushed to `main` directly, because every merge reaches users. Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
-   ```bash
-   claude plugin validate .
-   claude plugin validate ./plugins/<name>
-   claude --plugin-dir ./plugins/<name>
-   ```
-
-## Rules
-
-- **Leave `version` out** of `plugin.json` and `marketplace.json`. The commit then identifies the version, so pushed changes reach users. With a fixed `version`, users get nothing until someone raises it. The validator's warning about this is expected.
-- **Don't rename or remove a plugin without a `renames` entry** in `marketplace.json`: `"old-name": "new-name"`, or `"old-name": null` if it is gone. Never delete old entries.
-- **Never commit secrets.** Everyone who adds the marketplace gets a copy of the repository.
-- **Don't use Git LFS** for plugin files, and don't rely on a `CLAUDE.md` inside a plugin. Claude Code loads neither.
+- [Plugin guidelines](docs/PLUGIN-GUIDELINES.md): layout, naming, skills, and the rules on `version` and `renames`
+- [Releases](docs/RELEASES.md): how releases, tags and rollback work
+- [Security](docs/SECURITY.md): secrets, reviewing plugins, reporting problems
