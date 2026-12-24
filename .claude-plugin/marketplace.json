@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "carrymeohio",
+  "description": "Claude Code plugins shared by carryMeOhio and team",
+  "owner": {
+    "name": "carryMeOhio"
+  },
+  "plugins": [
+    {
+      "name": "git-workflow",
+      "source": "./plugins/git-workflow",
+      "description": "Skills for everyday Git and pull request work",
+      "category": "development"
+    }
+  ]
+}
