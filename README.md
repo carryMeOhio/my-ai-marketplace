@@ -1,6 +1,6 @@
 # my-ai-marketplace
 
-A private [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) for our team.
+A public [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) of plugins shared by carryMeOhio and team.
 
 ## Plugins
 
@@ -12,14 +12,7 @@ Browse and search everything in the [catalog site](https://carrymeohio.github.io
 
 ## Install
 
-You need to be a collaborator on this repository, and Git must be able to reach GitHub without prompting. Either load a GitHub SSH key in `ssh-agent`, or run:
-
-```bash
-gh auth login
-gh auth setup-git
-```
-
-Then, in a Claude Code session:
+The repository is public, so no GitHub access setup is needed. In a Claude Code session, run:
 
 ```
 /plugin marketplace add carryMeOhio/my-ai-marketplace

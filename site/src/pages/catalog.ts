@@ -153,7 +153,7 @@ async function main() {
                   <pre tabindex="0" class="out">${output}</pre>
                   <button type="button" class="copy-big" data-copy-out>${copied.is('out') ? 'Copied' : s.out === 'json' ? 'Copy settings' : 'Copy commands'}</button>`
               : html`<p class="soft">Add plugins to get one settings file for your whole team, or a list of install commands.</p>`}
-            <p class="foot">Installing needs collaborator access to the ${idx.marketplace} repo.</p>
+            <p class="foot">Plugins run with your permissions. Read the source before you install.</p>
           </aside>
         </div>`,
     );

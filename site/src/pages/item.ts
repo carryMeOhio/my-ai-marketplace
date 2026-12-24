@@ -111,7 +111,7 @@ async function main() {
               <p class="soft">${it!.type === 'plugin' ? html`Install the <strong style="color: #fff">${it!.plugin}</strong> plugin.` : html`This ${typeLabel.toLowerCase()} comes with the <strong style="color: #fff">${it!.plugin}</strong> plugin.`}</p>
               ${steps.map(([label, cmd], i) => html`<div class="step"><span>${label}</span><div class="cmd"><code>${cmd}</code><button type="button" data-copy="${i}" aria-label="Copy: ${label}">${copied.is(String(i)) ? 'Copied' : 'Copy'}</button></div></div>`)}
               <button type="button" class="outline-light" data-cart aria-pressed="${inCart}">${inCart ? `In cart. Remove ${it!.plugin}` : `Add ${it!.plugin} to cart`}</button>
-              <p class="foot">Installing needs collaborator access to the ${idx.marketplace} repo.</p>
+              <p class="foot">Plugins run with your permissions. Read the source before you install.</p>
             </section>
 
             <section class="panel">
