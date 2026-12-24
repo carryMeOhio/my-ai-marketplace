@@ -19,7 +19,7 @@ Only merge changes that are ready for everyone. See [CONTRIBUTING.md](../CONTRIB
 
 | Plugin | Version | Depends on | Changelog |
 |--------|---------|------------|-----------|
-| `git-workflow` | 1.0.0 | none | [CHANGELOG](../plugins/git-workflow/CHANGELOG.md) |
+| `git-workflow` | 1.0.1 | none | [CHANGELOG](../plugins/git-workflow/CHANGELOG.md) |
 | `engineering-paved-path` | 1.0.0 | none | [CHANGELOG](../plugins/engineering-paved-path/CHANGELOG.md) |
 | `research-tools` | 1.0.0 | none | [CHANGELOG](../plugins/research-tools/CHANGELOG.md) |
 | `architecture-review` | 1.0.0 | `engineering-paved-path` ^1.0.0 | [CHANGELOG](../plugins/architecture-review/CHANGELOG.md) |
@@ -84,6 +84,7 @@ Each plugin's own history is in its `CHANGELOG.md`. This log records marketplace
 
 ### Unreleased
 
+- `git-workflow` 1.0.1: `pr-description` wording fixes. Also the first release used to check that auto-update reaches users.
 - New plugins: `engineering-paved-path` 1.0.0, `research-tools` 1.0.0, `architecture-review` 1.0.0, `sdd-engineering` 1.0.0, ported from `dev-digest-ai` and made project-neutral. Spec: [docs/specs/sdd-plugins.md](specs/sdd-plugins.md).
 - Versioning: every plugin now has a semver `version` (`git-workflow` starts at 1.0.0), a `CHANGELOG.md`, and dependency ranges where it uses another plugin.
 - CI: `claude plugin validate --strict`, [`scripts/check-plugins.mjs`](../scripts/check-plugins.mjs) (versions, changelogs, dependency ranges, shared files) and the guard hook tests.
