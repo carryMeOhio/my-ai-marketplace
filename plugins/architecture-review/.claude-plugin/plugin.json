@@ -1,0 +1,11 @@
+{
+  "name": "architecture-review",
+  "version": "1.0.0",
+  "description": "Read-only architecture-reviewer agent that checks a change against layering, boundary and contract rules, with evidence for every finding",
+  "author": { "name": "carryMeOhio" },
+  "license": "MIT",
+  "keywords": ["architecture", "review", "agent", "read-only", "onion", "react"],
+  "dependencies": [
+    { "name": "engineering-paved-path", "version": "^1.0.0" }
+  ]
+}

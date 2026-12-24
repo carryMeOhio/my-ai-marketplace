@@ -18,11 +18,21 @@ jobs:
           persist-credentials: false
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
-      # No --strict: it fails on a missing version, which this repo omits on purpose.
       - name: Validate marketplace
-        run: claude plugin validate .
+        run: claude plugin validate --strict .
       - name: Validate each plugin
         run: |
           for plugin in plugins/*/; do
-            claude plugin validate "$plugin"
+            claude plugin validate --strict "$plugin"
+          done
+      # Versions match marketplace.json, CHANGELOG has the current version,
+      # dependency ranges are satisfied, shared guard copies are identical.
+      - name: Check versions and dependencies
+        run: node scripts/check-plugins.mjs
+      - name: Test guard hooks
+        run: |
+          set -o pipefail
+          for t in plugins/*/hooks/guards.test.sh; do
+            echo "== $t"
+            bash "$t" | grep -E '^(FAIL|passed)'
           done

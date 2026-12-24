@@ -1,0 +1,16 @@
+{
+  "description": "Guard hooks for the sdd-engineering agents. Each script acts only when agent_type is the agent it names, so the main session and other agents are not affected.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/implementer-guard.sh\" sdd-engineering:implementer" },
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/write-scope-guard.sh\" spec-creator sdd-engineering:spec-creator" },
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/readonly-guard.sh\" verify sdd-engineering:plan-verifier" },
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/readonly-guard.sh\" inspect sdd-engineering:implementation-planner" }
+        ]
+      }
+    ]
+  }
+}

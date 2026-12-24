@@ -9,6 +9,11 @@
 # scripts alone. Either way the result goes to a new branch and a pull request:
 # nothing is pushed to main, and history is never rewritten.
 #
+# Plugins are versioned, and users only get a change when the version changes.
+# So every plugin the rollback touches is then released as the next patch above
+# its version on origin/main (e.g. main has 1.2.0, the restored content ships as
+# 1.2.1), with a CHANGELOG entry. Restored old version numbers are never published.
+#
 # See docs/RELEASES.md for the full procedure.
 
 set -euo pipefail
@@ -16,7 +21,7 @@ set -euo pipefail
 PLUGIN_PATHS=(.claude-plugin plugins)
 
 usage() {
-  sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
   exit "${1:-0}"
 }
 
@@ -79,6 +84,7 @@ fi
 
 command -v gh >/dev/null || die "gh is not installed"
 command -v claude >/dev/null || die "claude is not installed"
+command -v node >/dev/null || die "node is not installed"
 [[ -z "$(git status --porcelain)" ]] || die "working tree is not clean; commit or stash first"
 
 branch="rollback/${target:0:20}-$(date +%Y%m%d-%H%M%S)"
@@ -108,12 +114,36 @@ else
   fi
 fi
 
+# Release every touched plugin as the next patch above its version on origin/main.
+echo
+echo "Bumping versions..."
+bumped=""
+for name in $(git diff --name-only origin/main HEAD -- plugins | cut -d/ -f2 | sort -u); do
+  main_version=$(git show "origin/main:plugins/$name/.claude-plugin/plugin.json" 2>/dev/null |
+    node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).version||"")}catch{}})')
+  if [[ -z "$main_version" ]]; then
+    echo "  $name: not versioned on origin/main (added or removed by the rollback); check it by hand"
+    continue
+  fi
+  [[ -f "plugins/$name/.claude-plugin/plugin.json" ]] || { echo "  $name: removed by the rollback; add a renames entry by hand"; continue; }
+  # Keep the release history: the changelog moves forward even when the content goes back.
+  git restore --source=origin/main --worktree -- "plugins/$name/CHANGELOG.md" 2>/dev/null || true
+  node scripts/bump-version.mjs "$name" patch --from "$main_version" --section Reverted \
+    --note "Rolled back: $([[ "$mode" == tag ]] && echo "plugin content restored to $target" || echo "reverted $(git log -1 --format='%h %s' "$target_sha")")."
+  bumped="$bumped $name"
+done
+if [[ -n "$bumped" ]]; then
+  git add .claude-plugin plugins
+  git commit --quiet -m "chore: release rolled-back plugins as new patch versions" -m "Plugins:$bumped"
+fi
+
 echo
 echo "Validating..."
-claude plugin validate .
+claude plugin validate --strict .
 for plugin in plugins/*/; do
-  claude plugin validate "$plugin"
+  claude plugin validate --strict "$plugin"
 done
+node scripts/check-plugins.mjs
 
 git push --quiet -u origin "$branch"
 
@@ -132,7 +162,9 @@ else
 fi
 body="$body
 
-Check the \`marketplace.json\` diff: keep any \`renames\` entries.
+Versions bumped (next patch above origin/main):${bumped:- none}
+
+Check the \`marketplace.json\` diff: keep any \`renames\` entries, and check that dependency ranges still match.
 After merging, tell users to update (see docs/RELEASES.md)."
 
 gh pr create --base main --head "$branch" --title "$title" --body "$body"
