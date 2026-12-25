@@ -7,7 +7,7 @@ Plugins are versioned: a change reaches users when a pull request that bumps the
 1. **Never push to `main` directly.** GitHub can't enforce this on our plan, so it's on each of us.
 2. **Work on a branch** from an up-to-date `main`, named by type: `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>`.
 3. **Open a pull request.** Title it in the same style as commits (below). Describe what changed and why; `/git-workflow:pr-description` can write it for you.
-4. **CI must pass.** The [Validate](.github/workflows/validate.yml) workflow runs `claude plugin validate --strict` on the marketplace and on each plugin, [`scripts/check-plugins.mjs`](scripts/check-plugins.mjs) (versions, changelogs, dependency ranges, shared files), and every `hooks/guards.test.sh`.
+4. **CI must pass.** The [Validate](.github/workflows/validate.yml) workflow runs `claude plugin validate --strict` on the marketplace and on each plugin, [`scripts/check-plugins.mjs`](scripts/check-plugins.mjs) (versions, changelogs, dependency ranges, shared files), and every `hooks/guards.test.sh`. After a merge to `main` it also tags each new plugin version (`<plugin>--v<x.y.z>`).
 5. **Get one approving review** from someone other than the author.
 6. **Squash merge**, so each pull request is one commit on `main` and easy to revert. Delete the branch afterwards.
 
