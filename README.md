@@ -52,3 +52,4 @@ All changes go through a pull request; nothing is pushed to `main` directly, bec
 - [Plugin guidelines](docs/PLUGIN-GUIDELINES.md): layout, naming, skills, agents, hooks, dependencies, and the rules on `version` and `renames`
 - [Releases](docs/RELEASES.md): versions, tags, changelogs and rollback
 - [Security](docs/SECURITY.md): secrets, reviewing plugins, reporting problems
+- [Cost baseline](docs/COST-BASELINE.md): what a run costs and which model each agent uses
