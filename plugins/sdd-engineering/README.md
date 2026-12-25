@@ -168,7 +168,7 @@ Claude Code ignores `hooks:` in a plugin agent's frontmatter, so the guards are 
 | Full skill text loaded per step | The planner quotes the rules under *Constraints*. The implementer loads a skill only when *Constraints* don't settle a decision |
 | Plan and reports pasted into prompts | Passed by path from `<plansDir>/` |
 
-`/sdd-engineering:workflow-retro` measures all of this from the session logs, so you can see whether a change to an agent made runs cheaper.
+`/sdd-engineering:workflow-retro` measures all of this from the session logs, so you can see whether a change to an agent made runs cheaper. The measured costs per run are in [COST-BASELINE.md](../../docs/COST-BASELINE.md).
 
 ## Reports and their consumers
 
