@@ -58,7 +58,7 @@ If the range isn't satisfied, Claude Code disables the dependent plugin when it 
 
 Two kinds of tags, for two purposes:
 
-- **Plugin tags** `<plugin>--v<x.y.z>` (e.g. `sdd-engineering--v1.0.0`) mark each plugin version. This is the format Claude Code uses to resolve dependency ranges for git-hosted plugins, so keeping it means the plugins can later move to their own repos without retagging. Create them after merging a bump:
+- **Plugin tags** `<plugin>--v<x.y.z>` (e.g. `sdd-engineering--v1.0.0`) mark each plugin version. This is the format Claude Code uses to resolve dependency ranges for git-hosted plugins, so keeping it means the plugins can later move to their own repos without retagging. The `tag` job in the [Validate](../.github/workflows/validate.yml) workflow creates them automatically after a bump is merged to `main`, once validation passes. If that job fails, tag by hand:
 
   ```bash
   git switch main && git pull
@@ -83,6 +83,13 @@ Then move the **Unreleased** entries below under a heading for the new catalogue
 Each plugin's own history is in its `CHANGELOG.md`. This log records marketplace-level changes: catalogue tags, new plugins, process changes. Newest first. Add an entry under **Unreleased** in the same pull request as the change.
 
 ### Unreleased
+
+- Tags: backfilled plugin tags (`*--v1.0.0` on `1e0121e`, `git-workflow--v1.0.1` on `2853426`) and the first catalogue tag `release-2026-12-24`.
+- CI: a `tag` job in the Validate workflow creates missing plugin tags after each merge to `main`.
+
+### release-2026-12-24
+
+Tagged on `2853426`. `git-workflow` 1.0.1, all other plugins 1.0.0.
 
 - `git-workflow` 1.0.1: `pr-description` wording fixes. Also the first release used to check that auto-update reaches users.
 - New plugins: `engineering-paved-path` 1.0.0, `research-tools` 1.0.0, `architecture-review` 1.0.0, `sdd-engineering` 1.0.0, ported from `dev-digest-ai` and made project-neutral. Spec: [docs/specs/sdd-plugins.md](specs/sdd-plugins.md).

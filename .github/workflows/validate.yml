@@ -36,3 +36,33 @@ jobs:
             echo "== $t"
             bash "$t" | grep -E '^(FAIL|passed)'
           done
+
+  # After a merge to main, tag every plugin version that has no
+  # <name>--v<version> tag yet. Idempotent: existing tags are skipped.
+  # Catalogue tags (release-YYYY-MM-DD) stay manual; see docs/RELEASES.md.
+  tag:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Tag new plugin versions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for plugin in plugins/*/; do
+            tag=$(node -e 'const p=require(process.argv[1]);console.log(`${p.name}--v${p.version}`)' "$PWD/${plugin}.claude-plugin/plugin.json")
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "skip $tag (exists)"
+            else
+              claude plugin tag --push "$plugin"
+            fi
+          done
